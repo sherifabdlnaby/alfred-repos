@@ -37,7 +37,7 @@ Merging to `main` with a bump label (`major` / `minor` / `patch`) tags, builds t
 Changing tools, tasks, env, mise hooks, or pre-commit hooks? Edit the config, don't bolt on scripts, run `mise fmt` after editing `mise.toml`, then run `mise run check`. Where things live:
 
 - **`mise.toml`**: the source of truth for `[tools]`, `[env]`/`[vars]`, `[tasks]`, `[hooks]`, `[doctor.checks]`, and `[settings]`.
-- **`mise.lock`**: resolved versions plus checksums for every target platform. Commit it, and the dependency graphs it keeps in `.mise/locks/` for Python-packaged tools; regenerate both with `mise lock` after a `[tools]` change (the `mise-lock` commit gate fails until you do).
+- **`mise.lock`**: resolved versions plus checksums for every target platform. Commit it; regenerate with `mise lock` after a `[tools]` change (the `mise-lock` commit gate fails until you do).
 - **`.config/mise/`**: project-local state, including the gitignored `/setup` stamp read by `setup`, the `enter` hook, and `mise run doctor`. `.config/mise/tasks/shared.toml` holds the tasks shared across repos (linked via `[task_config] includes`): never edit it. Repo-specific file tasks (`build`, `clean`) live beside it in `.config/mise/tasks/`.
 - **`.config/hk.pkl`**: the pre-commit and `check` pipeline (linters and formatters, in Pkl). Add or edit a lint step here in `commitGates`, `pushGates`, or `testGates`; linter configs live beside it in `.config/`.
 

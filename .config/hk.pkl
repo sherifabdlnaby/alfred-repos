@@ -58,21 +58,14 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   // Config-file formats
   ["mise"] = Builtins.mise
   ["taplo"] = Builtins.taplo
-  ["yamllint"] = (Builtins.yamllint) {
-    check = withFlag(Builtins.yamllint.check, "yamllint", "--format=parsable")
-    diagnostic_format = "gcc"
-    env { ["YAMLLINT_CONFIG_FILE"] = ".config/yamllint.yml" }
-  }
-  ["yamlfmt"] = Builtins.yamlfmt
+  ["ryl"] = Builtins.ryl
+  ["ryl_format"] = Builtins.ryl_format
 
   // GitHub Actions (workflow correctness, security audits, and SHA-pinning offline)
   ["arbitre"] = Builtins.arbitre
 
   // Secrets & spelling. betterleaks never auto-discovers its config.
-  ["betterleaks"] = (Builtins.betterleaks) {
-    version = "1"
-    config = ".config/betterleaks.toml"
-  }
+  ["betterleaks"] = (Builtins.betterleaks) { config = ".config/betterleaks.toml" }
   ["typos"] = (Builtins.typos) {
     check_diff = withFlag(Builtins.typos.check_diff, "typos", "--config=.config/typos.toml")
     fix = withFlag(Builtins.typos.fix, "typos", "--config=.config/typos.toml")
@@ -127,7 +120,6 @@ hooks {
       // Scan pushed commit history to catch a secret a later commit removed (requires a ref range,
       // so `check` keeps the file scan).
       ["betterleaks-commits"] = (Builtins.betterleaks) {
-        version = "1"
         scan = "commits"
         config = ".config/betterleaks.toml"
       }
