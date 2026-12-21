@@ -11,7 +11,7 @@ on:
   schedule:
     # Daily sweep so the default branch can't quietly rot.
     - cron: "0 0 * * *"
-  # Run manually — pick the scope: --all (whole tree) or --pr (this branch's diff vs the default branch).
+  # Run manually, pick the scope: --all (whole tree) or --pr (this branch's diff vs the default branch).
   workflow_dispatch:
     inputs:
       scope:
@@ -20,7 +20,7 @@ on:
         options: [all, pr]
         default: all
 permissions: {}
-# One run per PR (or ref) — newer pushes cancel stale runs.
+# One run per PR (or ref): newer pushes cancel stale runs.
 concurrency:
   group: lint-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -55,12 +55,12 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: "2026.12.14" # pin mise itself, not just the action
+          version: "2026.12.14" # pin mise itself
           install: true
           cache: false # see the step above
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # so tool installs don't hit API rate limits
-      # Report only — same `check` task local dev and the pre-commit hook run; we do NOT auto-fix
+      # Report only. Same `check` task local dev and the pre-commit hook run; we do NOT auto-fix
       # in CI. On failure, emit a `::error::` pointing the author at `--fix` (see the `comment` job).
       - name: Run check
         id: check
@@ -81,7 +81,7 @@ jobs:
             exit 1
           }
   # One sticky PR comment pointing at `--fix`: post/update it when the check fails,
-  # delete it once the check passes. No inline suggestions — the author runs the fixer.
+  # delete it once the check passes. No inline suggestions; the author runs the fixer.
   comment:
     name: comment
     needs: check
@@ -146,7 +146,7 @@ jobs:
       - name: Setup mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
-          version: "2026.12.14" # pin mise itself, not just the action
+          version: "2026.12.14" # pin mise itself
           install: true
           cache: false # see the step above
         env:

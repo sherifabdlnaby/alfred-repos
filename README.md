@@ -141,14 +141,14 @@ mise run setup  # install pinned tools + sync deps (git hooks self-install via m
 | `mise run check` (alias `mise run lint`) | Run all linters, formatters, and validators. Add `--fix` to auto-fix. |
 | `mise run build`                         | Vendor deps into `src/` and zip the `.alfredworkflow`.                |
 | `mise run clean`                         | Remove `build/` and vendored deps from `src/`.                        |
-| `mise run test`                          | Run the test suite (placeholder — none yet).                          |
+| `mise run test`                          | Run the test suite (placeholder, none yet).                           |
 | `mise tasks`                             | List every available task.                                            |
 
 Run `mise run <task> --help` for a task's options.
 
 ### Git hooks
 
-`mise run setup` runs `mise install`, which self-installs git hooks (via [hk](https://hk.jdx.dev), configured in `.config/hk.pkl`). On **commit**, your staged files are formatted and linted; a **push** runs the push gates and tests. CI runs the gates as `mise run check`, so problems surface before review. Skip them for a WIP commit with `git commit --no-verify`.
+`mise run setup` runs `mise install`, which installs git hooks (via [hk](https://hk.jdx.dev), configured in `.config/hk.pkl`). On **commit**, hk formats and lints staged files; on **push**, hk runs the push gates and tests. CI runs the gates as `mise run check`, so problems fail before review. Skip hooks for a WIP commit with `git commit --no-verify`.
 
 ## Issues
 

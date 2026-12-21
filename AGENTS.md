@@ -11,7 +11,7 @@ This project uses [**mise**](https://mise.jdx.dev) to pin tools, expose tasks, a
 ```sh
 mise run check          # all linters/formatters/validators (alias: lint); add --fix to auto-fix
 mise run build          # vendor deps into src/ and zip the .alfredworkflow (--version stamps info.plist)
-mise run test           # tests (placeholder — none yet)
+mise run test           # tests (placeholder, none yet)
 mise tasks              # discover every task
 mise run <task> --help  # a task's flags
 ```
@@ -38,7 +38,7 @@ Changing tools, tasks, env, mise hooks, or pre-commit hooks? Edit the config, do
 
 - **`mise.toml`**: the source of truth for `[tools]`, `[env]`/`[vars]`, `[tasks]`, `[hooks]`, `[doctor.checks]`, and `[settings]`.
 - **`mise.lock`**: resolved versions plus checksums for every target platform. Commit it, and the dependency graphs it keeps in `.mise/locks/` for Python-packaged tools; regenerate both with `mise lock` after a `[tools]` change (the `mise-lock` commit gate fails until you do).
-- **`.config/mise/`**: project-local state, including the gitignored `/setup` stamp read by `setup`, the `enter` hook, and `mise run doctor`. `.config/mise/tasks/shared.toml` holds the tasks shared across repos (linked via `[task_config] includes`) — never edit it. Repo-specific file tasks (`build`, `clean`) live beside it in `.config/mise/tasks/`.
+- **`.config/mise/`**: project-local state, including the gitignored `/setup` stamp read by `setup`, the `enter` hook, and `mise run doctor`. `.config/mise/tasks/shared.toml` holds the tasks shared across repos (linked via `[task_config] includes`): never edit it. Repo-specific file tasks (`build`, `clean`) live beside it in `.config/mise/tasks/`.
 - **`.config/hk.pkl`**: the pre-commit and `check` pipeline (linters and formatters, in Pkl). Add or edit a lint step here in `commitGates`, `pushGates`, or `testGates`; linter configs live beside it in `.config/`.
 
 For tool, task, and hook syntax, see the [mise](https://mise.jdx.dev) and [hk](https://hk.jdx.dev) docs.
