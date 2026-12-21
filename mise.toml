@@ -34,7 +34,7 @@ hk = "2" # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pk
 # ── 📏 vars ───────────────────────────────────────────────────────────────────
 [vars]
 # Increment when setup steps change / users must re-run setup.
-setup_version = "1"
+setup_version = "2"
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────
 # The tasks that are the same in every repo are in .config/mise/tasks/shared.toml: dev, dev:down, dev:logs, dev:reset,
