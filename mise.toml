@@ -1,6 +1,6 @@
 # Minimum `mise` version. If not matched, mise guides the user to update.
 # -> Bump when relying on a newly introduced setting.
-min_version = "2026.12.14" # oldest mise that supports everything in this file (arbitre in registry)
+min_version = "2026.12.14" # oldest mise that supports everything in this file
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────
 [tools]
@@ -15,7 +15,7 @@ jq = "1" # task completions
 # linters & formatters
 ruff = "0.17"                  # Python lint + format
 taplo = "0.10"                 # TOML lint + format
-"aqua:owenlamont/ryl" = "0.30" # YAML lint + format
+"aqua:owenlamont/ryl" = "0.26" # YAML lint + format
 typos = "1"                    # spell-check
 lychee = "0.24"                # link checker
 rumdl = "0.3"                  # Markdown lint + format
@@ -68,7 +68,6 @@ hk check $ff ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
 description = "Run tests (placeholder, none yet)"
 # in `mise run lint ::: test`, test after lint; alone, test runs only the tests
 wait_for = ["lint"]
-depends = ["deps"]
 run = "echo 'No tests yet.'"
 
 [tasks.setup] # one-time, idempotent bootstrap
@@ -85,13 +84,16 @@ run = [
 description = "Install runtime dependencies (cached; skipped when the lockfile is unchanged)"
 sources = ["pyproject.toml", "uv.lock"]
 outputs = [".venv/.deps"]
-run = "uv sync --frozen && touch .venv/.deps"
+run = "uv sync --locked && touch .venv/.deps"
 
 # replaces the shared dev, which starts [daemons]: this repo has none, so dev only checks the setup
 [tasks.dev]
 description = "Check that this checkout is set up (this repo runs no local services)"
 depends = ["doctor"]
 run = 'echo "✅ Set up. This repo runs no local services."'
+
+# ── 🧩 daemons (local services) ──────────────────────────────────────────────
+# None: Alfred runs the workflow scripts on demand, with no background services.
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────
 [hooks]

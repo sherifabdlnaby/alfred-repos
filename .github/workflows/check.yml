@@ -29,12 +29,12 @@ jobs:
     name: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Runs PR code, so contents stay read-only; `comment` handles PR comments.
+    # Runs PR code, so read-only; `sarif` and `comment` do the writes.
     permissions:
       contents: read
-      security-events: write  # upload hk.sarif to Code Scanning (skipped on fork PRs)
     outputs:
       outcome: ${{ steps.check.outcome }}
+      sarif: ${{ steps.check.outputs.sarif }}
     env:
       MISE_LOCKED: '1'  # every install honors mise.lock, also lazy/task tools `mise run` installs later
       # Pretty colors in the CI!
@@ -59,6 +59,7 @@ jobs:
           version: 2026.12.14  # pin mise itself
           install: true
           cache: false  # see the step above
+          experimental: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # so tool installs don't hit API rate limits
       # Report only. Same `check` task local dev and the pre-commit hook run; we do NOT auto-fix
@@ -66,7 +67,7 @@ jobs:
       - name: Run check
         id: check
         env:
-          EVENT: ${{ github.event_name }}  # via env, never interpolated (zizmor: template-injection)
+          EVENT: ${{ github.event_name }}  # via env, never interpolated (template-injection)
           GITHUB_TOKEN: ${{ github.token }}  # mise-action keeps its token to its own step; lazy installs need one here
           SCOPE_INPUT: ${{ inputs.scope }}  # 'all'|'pr' on manual dispatch; empty on PR/schedule
           BASE_REF: ${{ github.event.pull_request.base.ref || github.event.repository.default_branch }}
@@ -77,15 +78,40 @@ jobs:
           # hk's --pr resolves the base via origin/HEAD, which the Actions checkout never sets; point it
           # at the PR base so hk diffs origin/<base>...HEAD (else it checks every file).
           [ "$scope" = pr ] && git remote set-head origin "$BASE_REF" >/dev/null 2>&1 || true
-          mise run check "--$scope" --github-annotations --sarif hk.sarif || {
+          rc=0
+          mise run check "--$scope" --github-annotations --sarif "$RUNNER_TEMP/hk.sarif" || rc=$?
+          [ -s "$RUNNER_TEMP/hk.sarif" ] && echo "sarif=1" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -ne 0 ]; then
             echo "::error::Lint & format failed on $REF_NAME, fix locally with 'mise run check --fix --$scope', then push. ('mise run setup' installs the pre-commit hook so this happens on every commit.)"
-            exit 1
-          }
-      - name: Upload SARIF to Code Scanning
-        if: always() && hashFiles('hk.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+            exit "$rc"
+          fi
+      - name: Save findings
+        if: ${{ !cancelled() && steps.check.outputs.sarif == '1' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: hk-sarif
+          path: ${{ runner.temp }}/hk.sarif
+  sarif:
+    name: sarif
+    needs: check
+    # Fork PRs get a read-only token, so they keep only the annotations.
+    if: ${{ !cancelled() && needs.check.outputs.sarif == '1' && !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      security-events: write
+
+    steps:
+      - name: Download findings
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: hk-sarif
+          path: ${{ runner.temp }}
+
+      - name: Upload to Code Scanning
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         with:
-          sarif_file: hk.sarif
+          sarif_file: ${{ runner.temp }}/hk.sarif
           category: hk
   # One sticky PR comment pointing at `--fix`: post/update it when the check fails,
   # delete it once the check passes. No inline suggestions; the author runs the fixer.
@@ -156,6 +182,7 @@ jobs:
           version: 2026.12.14  # pin mise itself
           install: true
           cache: false  # see the step above
+          experimental: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build .alfredworkflow
