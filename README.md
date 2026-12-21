@@ -95,40 +95,60 @@ Drop a `.alfred-repos-icon.png` file in a directory and all repos under it will 
 
 ## Development
 
-This repo uses [**mise**](https://mise.jdx.dev) to pin its tools (Python, uv, linters), expose tasks, and wire git hooks, so everyone builds with the same versions and commands.
+This repo uses [**mise**](https://mise.jdx.dev) to pin its tools (Python, uv, linters), expose tasks, and wire git hooks, so everyone works with the same versions and commands.
+
+### 1. Install and activate mise (first time on this machine)
 
 <details>
-<summary><b>Install mise (first time on this machine)</b></summary>
+<summary><b>macOS / Linux</b></summary>
 
 ```sh
-brew install mise          # or: curl https://mise.run | sh
-echo 'eval "$(mise activate zsh)"' >> ~/.zshrc   # bash: mise activate bash >> ~/.bashrc
-mise doctor                # confirm the install is healthy
+brew install mise          # macOS / Linux (Homebrew)
+# or: apt install mise · dnf install mise · pacman -S mise · …
 ```
 
-See the [installation docs](https://mise.jdx.dev/installing-mise.html) for other platforms.
+Activate mise in your shell, then restart it:
+
+```sh
+echo 'eval "$(mise activate zsh)"'  >> ~/.zshrc   # zsh
+echo 'eval "$(mise activate bash)"' >> ~/.bashrc  # bash
+```
+
+See the [installation docs](https://mise.jdx.dev/installing-mise.html) and [activation docs](https://mise.jdx.dev/getting-started.html) for other platforms and shells.
 
 </details>
 
-Set up the project from the repo root:
+Confirm your install is healthy:
 
 ```sh
-mise trust      # allow this repo's mise config to load
+mise doctor
+```
+
+In a new clone it can say that the config files are not trusted. That is normal: the setup command trusts them.
+
+### 2. Set up the project
+
+From the repo root:
+
+```sh
 mise run setup  # install pinned tools + sync deps (git hooks self-install via mise)
 ```
 
-Everyday commands:
+### Everyday commands
 
 | Command                                  | What it does                                                          |
 | ---------------------------------------- | --------------------------------------------------------------------- |
 | `mise run check` (alias `mise run lint`) | Run all linters, formatters, and validators. Add `--fix` to auto-fix. |
 | `mise run build`                         | Vendor deps into `src/` and zip the `.alfredworkflow`.                |
 | `mise run clean`                         | Remove `build/` and vendored deps from `src/`.                        |
+| `mise run test`                          | Run the test suite (placeholder — none yet).                          |
 | `mise tasks`                             | List every available task.                                            |
 
 Run `mise run <task> --help` for a task's options.
 
-`mise run setup` also installs git hooks (via [hk](https://hk.jdx.dev), configured in `.config/hk.pkl`). On **commit**, your staged files are formatted and linted; a **push** runs the slower gates. CI runs both as `mise run check`, so problems surface before review. Skip them for a WIP commit with `git commit --no-verify`.
+### Git hooks
+
+`mise run setup` runs `mise install`, which self-installs git hooks (via [hk](https://hk.jdx.dev), configured in `.config/hk.pkl`). On **commit**, your staged files are formatted and linted; a **push** runs the push gates and tests. CI runs the gates as `mise run check`, so problems surface before review. Skip them for a WIP commit with `git commit --no-verify`.
 
 ## Issues
 

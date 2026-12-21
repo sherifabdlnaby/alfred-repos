@@ -31,7 +31,10 @@ dist/
 
 # Env
 .env
+.env.local
+.env.*.local
 .cache
 
 # mise local overrides (never commit)
 mise.local.toml
+mise.local.lock

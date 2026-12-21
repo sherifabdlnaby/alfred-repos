@@ -15,10 +15,10 @@ Thanks for your interest in contributing! Please read the [Code of Conduct](CODE
 This project uses [mise](https://mise.jdx.dev/) and [uv](https://docs.astral.sh/uv/) for tooling.
 
 ```bash
-mise trust && mise run setup   # install tools, sync deps, install git hooks
-mise run check                 # lint / format / validate (add --fix to auto-fix)
-mise run build                 # zip the .alfredworkflow
-mise run clean                 # remove build/ and vendored deps
+mise run setup   # install tools, sync deps, install git hooks
+mise run check   # lint / format / validate (add --fix to auto-fix)
+mise run build   # zip the .alfredworkflow
+mise run clean   # remove build/ and vendored deps
 ```
 
 ## Pull Requests
