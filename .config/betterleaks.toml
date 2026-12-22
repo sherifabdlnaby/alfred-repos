@@ -4,7 +4,7 @@
 # Ignore Alfred workflow object UUIDs in src/info.plist <key> elements.
 filter = '''
 attributes["path"] matches `(?:^|/)src/info\.plist$` &&
-finding["secret"] matches `^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$`
+finding["match"] matches `^<key>[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}</key>$`
 '''
 
 [extend]
