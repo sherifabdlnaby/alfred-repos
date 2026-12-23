@@ -1,5 +1,7 @@
 # Repos Alfred Workflow
 
+<img src="src/icon.png" width="128" alt="alfred-repos icon">
+
 [![GitHub Version][shield-version]][gh-releases]
 [![GitHub All Releases][shield-downloads]][gh-releases]
 [![GitHub][shield-license]][license-mit]
